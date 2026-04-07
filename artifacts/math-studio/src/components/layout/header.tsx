@@ -1,4 +1,4 @@
-import { Play, Settings, Share, Sun, Moon, Zap, Flame } from "lucide-react";
+import { Play, Settings, Sun, Moon, Zap, Flame } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -43,16 +43,6 @@ export function Header() {
           title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
         >
           {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-        </Button>
-
-        <Button
-          variant="outline"
-          size="sm"
-          className="h-8 gap-1.5 text-xs font-medium rounded-lg"
-          data-testid="button-share"
-        >
-          <Share className="h-3.5 w-3.5" />
-          Share
         </Button>
 
         <Button

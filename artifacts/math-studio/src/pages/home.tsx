@@ -5,9 +5,17 @@ import { PromptInput } from "@/components/workspace/prompt-input";
 import { CodeEditor } from "@/components/workspace/code-editor";
 import { VideoOutput } from "@/components/workspace/video-output";
 import { AssetLibrary } from "@/components/workspace/asset-library";
+import { Sparkles, Code2 } from "lucide-react";
+
+type LeftPanel = "prompt" | "editor";
 
 export default function Home() {
   const [isAssetLibraryOpen, setIsAssetLibraryOpen] = useState(false);
+  const [leftPanel, setLeftPanel] = useState<LeftPanel>("prompt");
+
+  const handlePromptSubmit = (_prompt: string) => {
+    setLeftPanel("editor");
+  };
 
   return (
     <div className="flex h-screen w-full flex-col overflow-hidden bg-background text-foreground selection:bg-primary/25">
@@ -17,15 +25,49 @@ export default function Home() {
         <Sidebar />
 
         <main className="flex flex-1 flex-col relative min-w-0">
-          <PromptInput />
-
           <div className="flex flex-1 overflow-hidden p-3 gap-3 min-h-0">
-            {/* Code editor panel */}
+
+            {/* Left panel — Prompt or Editor */}
             <div className="flex-1 flex flex-col min-w-0 rounded-2xl border border-border bg-card overflow-hidden shadow-sm">
-              <CodeEditor />
+              {/* Tab strip */}
+              <div className="flex items-center gap-1 px-3 pt-2.5 pb-0 shrink-0 border-b border-border">
+                <button
+                  onClick={() => setLeftPanel("prompt")}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-t-lg border-b-2 transition-colors mb-[-1px] ${
+                    leftPanel === "prompt"
+                      ? "border-primary text-primary bg-primary/5"
+                      : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                  }`}
+                  data-testid="tab-prompt"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Prompt
+                </button>
+                <button
+                  onClick={() => setLeftPanel("editor")}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-t-lg border-b-2 transition-colors mb-[-1px] ${
+                    leftPanel === "editor"
+                      ? "border-primary text-primary bg-primary/5"
+                      : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                  }`}
+                  data-testid="tab-editor"
+                >
+                  <Code2 className="h-3.5 w-3.5" />
+                  Editor
+                </button>
+              </div>
+
+              {/* Panel content */}
+              <div className="flex-1 overflow-hidden">
+                {leftPanel === "prompt" ? (
+                  <PromptInput onSubmit={handlePromptSubmit} />
+                ) : (
+                  <CodeEditor />
+                )}
+              </div>
             </div>
 
-            {/* Video output panel */}
+            {/* Right panel — Video output (always visible) */}
             <div className="flex-1 flex flex-col min-w-0 rounded-2xl border border-border bg-card overflow-hidden shadow-sm">
               <VideoOutput />
             </div>
