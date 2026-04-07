@@ -1,4 +1,6 @@
-import { Play, Settings, Sun, Moon, Zap, Flame } from "lucide-react";
+import { useState } from "react";
+import { Play, Settings, Sun, Moon, Flame, ChevronRight } from "lucide-react";
+import { SiYoutube, SiTiktok, SiInstagram, SiX } from "react-icons/si";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -6,34 +8,108 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useTheme } from "@/App";
 
+type Resolution = "360p" | "720p" | "1080p" | "2k" | "4k";
+type FrameRate = "24fps" | "30fps" | "60fps" | "120fps";
+type Format = "mp4" | "mkv" | "gif" | "webm";
+type AspectRatio = "16:9" | "9:16" | "1:1" | "4:3" | "21:9";
+
+const QUALITY_MATRIX: Record<Resolution, Record<FrameRate, string>> = {
+  "360p":  { "24fps": "Low",  "30fps": "Low",  "60fps": "Low",  "120fps": "Low"  },
+  "720p":  { "24fps": "Low",  "30fps": "Mid",  "60fps": "Mid",  "120fps": "Mid"  },
+  "1080p": { "24fps": "Mid",  "30fps": "High", "60fps": "High", "120fps": "High" },
+  "2k":    { "24fps": "High", "30fps": "High", "60fps": "QHD",  "120fps": "QHD"  },
+  "4k":    { "24fps": "QHD",  "30fps": "QHD",  "60fps": "UHD",  "120fps": "UHD"  },
+};
+
+const QUALITY_COLORS: Record<string, string> = {
+  Low:  "text-muted-foreground",
+  Mid:  "text-blue-400",
+  High: "text-green-500",
+  QHD:  "text-primary",
+  UHD:  "text-yellow-500",
+};
+
+const ASPECT_RATIOS: { value: AspectRatio; label: string; icons: React.ReactNode[] }[] = [
+  {
+    value: "16:9",
+    label: "16 : 9",
+    icons: [
+      <SiYoutube key="yt" className="h-3 w-3 text-red-500" title="YouTube" />,
+      <SiTiktok  key="tt" className="h-3 w-3 text-foreground/70" title="TikTok (landscape)" />,
+      <SiInstagram key="ig" className="h-3 w-3 text-pink-500" title="Instagram" />,
+    ],
+  },
+  {
+    value: "9:16",
+    label: "9 : 16",
+    icons: [
+      <SiTiktok key="tt" className="h-3 w-3 text-foreground/70" title="TikTok" />,
+      <SiInstagram key="ig" className="h-3 w-3 text-pink-500" title="Instagram Reels" />,
+      <SiYoutube key="yt" className="h-3 w-3 text-red-500" title="YouTube Shorts" />,
+    ],
+  },
+  {
+    value: "1:1",
+    label: "1 : 1",
+    icons: [
+      <SiInstagram key="ig" className="h-3 w-3 text-pink-500" title="Instagram Square" />,
+      <SiX key="x" className="h-3 w-3 text-foreground/70" title="X / Twitter" />,
+    ],
+  },
+  {
+    value: "4:3",
+    label: "4 : 3",
+    icons: [],
+  },
+  {
+    value: "21:9",
+    label: "21 : 9",
+    icons: [],
+  },
+];
+
 export function Header() {
   const { theme, toggleTheme } = useTheme();
+  const [resolution, setResolution] = useState<Resolution>("1080p");
+  const [frameRate, setFrameRate] = useState<FrameRate>("30fps");
+  const [format, setFormat] = useState<Format>("mp4");
+  const [aspectRatio, setAspectRatio] = useState<AspectRatio>("16:9");
+
+  const quality = QUALITY_MATRIX[resolution][frameRate];
+  const qualityColor = QUALITY_COLORS[quality];
 
   return (
     <header className="flex h-14 items-center justify-between border-b border-border bg-background px-4 z-10 shrink-0">
-      <div className="flex items-center gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-            <Flame className="h-4 w-4" />
-          </div>
-          <div className="flex flex-col leading-none">
-            <span className="font-bold text-sm text-foreground tracking-tight">MathStudio</span>
-            <span className="text-[10px] text-muted-foreground">Animation Lab</span>
-          </div>
+      {/* Logo */}
+      <div className="flex items-center gap-2.5">
+        <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+          <Flame className="h-4 w-4" />
+        </div>
+        <div className="flex flex-col leading-none">
+          <span className="font-bold text-sm text-foreground tracking-tight">MathStudio</span>
+          <span className="text-[10px] text-muted-foreground">Animation Lab</span>
         </div>
       </div>
 
+      {/* File pill */}
       <div className="hidden sm:flex items-center gap-2 text-xs text-muted-foreground font-mono bg-muted/60 rounded-lg px-3 py-1.5 border border-border/60">
         <div className="h-1.5 w-1.5 rounded-full bg-orange-400 animate-pulse" />
         <span>torus_knot_01.js</span>
         <span className="text-muted-foreground/40">— unsaved</span>
       </div>
 
+      {/* Actions */}
       <div className="flex items-center gap-2">
+        {/* Theme toggle */}
         <Button
           variant="ghost"
           size="icon"
@@ -45,6 +121,7 @@ export function Header() {
           {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </Button>
 
+        {/* Render */}
         <Button
           size="sm"
           className="h-8 gap-1.5 text-xs font-semibold rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm glow-orange"
@@ -54,6 +131,7 @@ export function Header() {
           Render
         </Button>
 
+        {/* Settings */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -65,38 +143,127 @@ export function Header() {
               <Settings className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-60 rounded-xl border-border bg-popover shadow-lg">
-            <DropdownMenuLabel className="text-xs text-muted-foreground font-semibold uppercase tracking-wider pt-3 pb-1">
+
+          <DropdownMenuContent align="end" className="w-64 rounded-xl border-border bg-popover shadow-lg">
+
+            {/* ── Render Settings ── */}
+            <DropdownMenuLabel className="text-[11px] text-muted-foreground font-semibold uppercase tracking-wider pt-3 pb-1 px-3">
               Render Settings
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="justify-between text-sm cursor-pointer rounded-lg my-0.5" data-testid="dropdown-resolution">
-              Resolution
-              <span className="text-muted-foreground font-mono text-xs bg-muted px-2 py-0.5 rounded-md">1080p</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem className="justify-between text-sm cursor-pointer rounded-lg my-0.5" data-testid="dropdown-framerate">
-              Frame Rate
-              <span className="text-muted-foreground font-mono text-xs bg-muted px-2 py-0.5 rounded-md">60 fps</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem className="justify-between text-sm cursor-pointer rounded-lg my-0.5" data-testid="dropdown-quality">
-              Quality
-              <span className="text-primary font-semibold text-xs flex items-center gap-1">
-                <Zap className="h-3 w-3" /> High
+
+            {/* Resolution sub-menu */}
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger className="justify-between text-sm cursor-pointer rounded-lg my-0.5" data-testid="dropdown-resolution">
+                <span>Resolution</span>
+                <div className="flex items-center gap-1.5 ml-auto mr-1">
+                  <span className="text-muted-foreground font-mono text-xs bg-muted px-2 py-0.5 rounded-md">{resolution}</span>
+                  <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
+                </div>
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className="rounded-xl border-border bg-popover shadow-lg w-36">
+                <DropdownMenuRadioGroup value={resolution} onValueChange={v => setResolution(v as Resolution)}>
+                  {(["360p", "720p", "1080p", "2k", "4k"] as Resolution[]).map(r => (
+                    <DropdownMenuRadioItem key={r} value={r} className="font-mono text-sm cursor-pointer rounded-lg my-0.5">
+                      {r}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+
+            {/* Frame Rate sub-menu */}
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger className="justify-between text-sm cursor-pointer rounded-lg my-0.5" data-testid="dropdown-framerate">
+                <span>Frame Rate</span>
+                <div className="flex items-center gap-1.5 ml-auto mr-1">
+                  <span className="text-muted-foreground font-mono text-xs bg-muted px-2 py-0.5 rounded-md">{frameRate}</span>
+                  <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
+                </div>
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className="rounded-xl border-border bg-popover shadow-lg w-36">
+                <DropdownMenuRadioGroup value={frameRate} onValueChange={v => setFrameRate(v as FrameRate)}>
+                  {(["24fps", "30fps", "60fps", "120fps"] as FrameRate[]).map(f => (
+                    <DropdownMenuRadioItem key={f} value={f} className="font-mono text-sm cursor-pointer rounded-lg my-0.5">
+                      {f}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+
+            {/* Quality — read-only, derived */}
+            <DropdownMenuItem
+              className="justify-between text-sm rounded-lg my-0.5 cursor-default select-none opacity-100"
+              data-testid="dropdown-quality"
+              onSelect={e => e.preventDefault()}
+            >
+              <span>Quality</span>
+              <span className={`text-xs font-semibold bg-muted px-2 py-0.5 rounded-md ${qualityColor}`}>
+                {quality}
               </span>
             </DropdownMenuItem>
+
             <DropdownMenuSeparator />
-            <DropdownMenuLabel className="text-xs text-muted-foreground font-semibold uppercase tracking-wider pt-2 pb-1">
+
+            {/* ── Export Format ── */}
+            <DropdownMenuLabel className="text-[11px] text-muted-foreground font-semibold uppercase tracking-wider pt-2 pb-1 px-3">
               Export Format
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="justify-between text-sm cursor-pointer rounded-lg my-0.5" data-testid="dropdown-format">
-              Format
-              <span className="text-muted-foreground text-xs bg-muted px-2 py-0.5 rounded-md">MP4</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem className="justify-between text-sm cursor-pointer rounded-lg my-0.5" data-testid="dropdown-keybindings">
-              Keybindings
-              <span className="text-muted-foreground text-xs bg-muted px-2 py-0.5 rounded-md">VS Code</span>
-            </DropdownMenuItem>
+
+            {/* Format sub-menu */}
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger className="justify-between text-sm cursor-pointer rounded-lg my-0.5" data-testid="dropdown-format">
+                <span>Format</span>
+                <div className="flex items-center gap-1.5 ml-auto mr-1">
+                  <span className="text-muted-foreground font-mono text-xs bg-muted px-2 py-0.5 rounded-md uppercase">{format}</span>
+                  <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
+                </div>
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className="rounded-xl border-border bg-popover shadow-lg w-36">
+                <DropdownMenuRadioGroup value={format} onValueChange={v => setFormat(v as Format)}>
+                  {(["mp4", "mkv", "gif", "webm"] as Format[]).map(f => (
+                    <DropdownMenuRadioItem key={f} value={f} className="font-mono text-sm cursor-pointer rounded-lg my-0.5 uppercase">
+                      {f}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+
+            {/* Aspect Ratio sub-menu */}
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger className="justify-between text-sm cursor-pointer rounded-lg my-0.5" data-testid="dropdown-aspect-ratio">
+                <span>Aspect Ratio</span>
+                <div className="flex items-center gap-1.5 ml-auto mr-1">
+                  <span className="text-muted-foreground font-mono text-xs bg-muted px-2 py-0.5 rounded-md">{aspectRatio}</span>
+                  <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
+                </div>
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className="rounded-xl border-border bg-popover shadow-lg w-52">
+                <DropdownMenuRadioGroup value={aspectRatio} onValueChange={v => setAspectRatio(v as AspectRatio)}>
+                  {ASPECT_RATIOS.map(ar => (
+                    <DropdownMenuRadioItem
+                      key={ar.value}
+                      value={ar.value}
+                      className="text-sm cursor-pointer rounded-lg my-0.5"
+                      data-testid={`aspect-ratio-${ar.value.replace(":", "-")}`}
+                    >
+                      <div className="flex items-center justify-between w-full">
+                        <span className="font-mono">{ar.label}</span>
+                        {ar.icons.length > 0 && (
+                          <div className="flex items-center gap-1.5 ml-3">
+                            {ar.icons}
+                          </div>
+                        )}
+                      </div>
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
