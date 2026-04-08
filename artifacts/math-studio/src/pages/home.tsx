@@ -7,11 +7,37 @@ import { VideoOutput } from "@/components/workspace/video-output";
 import { AssetLibrary } from "@/components/workspace/asset-library";
 import { Sparkles, Code2 } from "lucide-react";
 
+export type Resolution = "360p" | "720p" | "1080p" | "2k" | "4k";
+export type FrameRate  = "24fps" | "30fps" | "60fps" | "120fps";
+export type Format     = "mp4" | "mkv" | "gif" | "webm";
+export type AspectRatio = "16:9" | "9:16" | "1:1" | "4:3" | "21:9";
+
 type LeftPanel = "prompt" | "editor";
+
+export interface RenderSettings {
+  resolution: Resolution;
+  frameRate:  FrameRate;
+  format:     Format;
+  aspectRatio: AspectRatio;
+  setResolution:  (v: Resolution)   => void;
+  setFrameRate:   (v: FrameRate)    => void;
+  setFormat:      (v: Format)       => void;
+  setAspectRatio: (v: AspectRatio)  => void;
+}
 
 export default function Home() {
   const [isAssetLibraryOpen, setIsAssetLibraryOpen] = useState(false);
   const [leftPanel, setLeftPanel] = useState<LeftPanel>("prompt");
+
+  const [resolution,  setResolution]  = useState<Resolution>("1080p");
+  const [frameRate,   setFrameRate]   = useState<FrameRate>("30fps");
+  const [format,      setFormat]      = useState<Format>("mp4");
+  const [aspectRatio, setAspectRatio] = useState<AspectRatio>("16:9");
+
+  const settings: RenderSettings = {
+    resolution, frameRate, format, aspectRatio,
+    setResolution, setFrameRate, setFormat, setAspectRatio,
+  };
 
   const handlePromptSubmit = (_prompt: string) => {
     setLeftPanel("editor");
@@ -19,7 +45,7 @@ export default function Home() {
 
   return (
     <div className="flex h-screen w-full flex-col overflow-hidden bg-background text-foreground selection:bg-primary/25">
-      <Header />
+      <Header settings={settings} />
 
       <div className="flex flex-1 overflow-hidden">
         <Sidebar />
@@ -29,7 +55,6 @@ export default function Home() {
 
             {/* Left panel — Prompt or Editor */}
             <div className="flex-1 flex flex-col min-w-0 rounded-2xl border border-border bg-card overflow-hidden shadow-sm">
-              {/* Tab strip */}
               <div className="flex items-center gap-1 px-3 pt-2.5 pb-0 shrink-0 border-b border-border">
                 <button
                   onClick={() => setLeftPanel("prompt")}
@@ -57,7 +82,6 @@ export default function Home() {
                 </button>
               </div>
 
-              {/* Panel content */}
               <div className="flex-1 overflow-hidden">
                 {leftPanel === "prompt" ? (
                   <PromptInput onSubmit={handlePromptSubmit} />
@@ -67,9 +91,9 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Right panel — Video output (always visible) */}
+            {/* Right panel — Video output */}
             <div className="flex-1 flex flex-col min-w-0 rounded-2xl border border-border bg-card overflow-hidden shadow-sm">
-              <VideoOutput />
+              <VideoOutput resolution={resolution} frameRate={frameRate} aspectRatio={aspectRatio} />
             </div>
           </div>
 

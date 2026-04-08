@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Play, Settings, Sun, Moon, Flame, ChevronRight } from "lucide-react";
 import { SiYoutube, SiTiktok, SiInstagram, SiX } from "react-icons/si";
 import { Button } from "@/components/ui/button";
@@ -16,11 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useTheme } from "@/App";
-
-type Resolution = "360p" | "720p" | "1080p" | "2k" | "4k";
-type FrameRate = "24fps" | "30fps" | "60fps" | "120fps";
-type Format = "mp4" | "mkv" | "gif" | "webm";
-type AspectRatio = "16:9" | "9:16" | "1:1" | "4:3" | "21:9";
+import type { RenderSettings, Resolution, FrameRate, Format, AspectRatio } from "@/pages/home";
 
 const QUALITY_MATRIX: Record<Resolution, Record<FrameRate, string>> = {
   "360p":  { "24fps": "Low",  "30fps": "Low",  "60fps": "Low",  "120fps": "Low"  },
@@ -43,46 +38,40 @@ const ASPECT_RATIOS: { value: AspectRatio; label: string; icons: React.ReactNode
     value: "16:9",
     label: "16 : 9",
     icons: [
-      <SiYoutube key="yt" className="h-3 w-3 text-red-500" title="YouTube" />,
-      <SiTiktok  key="tt" className="h-3 w-3 text-foreground/70" title="TikTok (landscape)" />,
-      <SiInstagram key="ig" className="h-3 w-3 text-pink-500" title="Instagram" />,
+      <SiYoutube   key="yt" className="h-3 w-3 text-red-500"        title="YouTube" />,
+      <SiTiktok    key="tt" className="h-3 w-3 text-foreground/70"   title="TikTok" />,
+      <SiInstagram key="ig" className="h-3 w-3 text-pink-500"       title="Instagram" />,
     ],
   },
   {
     value: "9:16",
     label: "9 : 16",
     icons: [
-      <SiTiktok key="tt" className="h-3 w-3 text-foreground/70" title="TikTok" />,
-      <SiInstagram key="ig" className="h-3 w-3 text-pink-500" title="Instagram Reels" />,
-      <SiYoutube key="yt" className="h-3 w-3 text-red-500" title="YouTube Shorts" />,
+      <SiTiktok    key="tt" className="h-3 w-3 text-foreground/70"   title="TikTok" />,
+      <SiInstagram key="ig" className="h-3 w-3 text-pink-500"       title="Instagram Reels" />,
+      <SiYoutube   key="yt" className="h-3 w-3 text-red-500"        title="YouTube Shorts" />,
     ],
   },
   {
     value: "1:1",
     label: "1 : 1",
     icons: [
-      <SiInstagram key="ig" className="h-3 w-3 text-pink-500" title="Instagram Square" />,
-      <SiX key="x" className="h-3 w-3 text-foreground/70" title="X / Twitter" />,
+      <SiInstagram key="ig" className="h-3 w-3 text-pink-500"       title="Instagram Square" />,
+      <SiX         key="x"  className="h-3 w-3 text-foreground/70"  title="X / Twitter" />,
     ],
   },
-  {
-    value: "4:3",
-    label: "4 : 3",
-    icons: [],
-  },
-  {
-    value: "21:9",
-    label: "21 : 9",
-    icons: [],
-  },
+  { value: "4:3",  label: "4 : 3",  icons: [] },
+  { value: "21:9", label: "21 : 9", icons: [] },
 ];
 
-export function Header() {
+interface HeaderProps {
+  settings: RenderSettings;
+}
+
+export function Header({ settings }: HeaderProps) {
   const { theme, toggleTheme } = useTheme();
-  const [resolution, setResolution] = useState<Resolution>("1080p");
-  const [frameRate, setFrameRate] = useState<FrameRate>("30fps");
-  const [format, setFormat] = useState<Format>("mp4");
-  const [aspectRatio, setAspectRatio] = useState<AspectRatio>("16:9");
+  const { resolution, frameRate, format, aspectRatio,
+          setResolution, setFrameRate, setFormat, setAspectRatio } = settings;
 
   const quality = QUALITY_MATRIX[resolution][frameRate];
   const qualityColor = QUALITY_COLORS[quality];
@@ -109,7 +98,6 @@ export function Header() {
 
       {/* Actions */}
       <div className="flex items-center gap-2">
-        {/* Theme toggle */}
         <Button
           variant="ghost"
           size="icon"
@@ -121,7 +109,6 @@ export function Header() {
           {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </Button>
 
-        {/* Render */}
         <Button
           size="sm"
           className="h-8 gap-1.5 text-xs font-semibold rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm glow-orange"
@@ -131,7 +118,6 @@ export function Header() {
           Render
         </Button>
 
-        {/* Settings */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -146,13 +132,13 @@ export function Header() {
 
           <DropdownMenuContent align="end" className="w-64 rounded-xl border-border bg-popover shadow-lg">
 
-            {/* ── Render Settings ── */}
+            {/* Render Settings */}
             <DropdownMenuLabel className="text-[11px] text-muted-foreground font-semibold uppercase tracking-wider pt-3 pb-1 px-3">
               Render Settings
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
 
-            {/* Resolution sub-menu */}
+            {/* Resolution */}
             <DropdownMenuSub>
               <DropdownMenuSubTrigger className="justify-between text-sm cursor-pointer rounded-lg my-0.5" data-testid="dropdown-resolution">
                 <span>Resolution</span>
@@ -172,7 +158,7 @@ export function Header() {
               </DropdownMenuSubContent>
             </DropdownMenuSub>
 
-            {/* Frame Rate sub-menu */}
+            {/* Frame Rate */}
             <DropdownMenuSub>
               <DropdownMenuSubTrigger className="justify-between text-sm cursor-pointer rounded-lg my-0.5" data-testid="dropdown-framerate">
                 <span>Frame Rate</span>
@@ -192,9 +178,9 @@ export function Header() {
               </DropdownMenuSubContent>
             </DropdownMenuSub>
 
-            {/* Quality — read-only, derived */}
+            {/* Quality — derived, read-only */}
             <DropdownMenuItem
-              className="justify-between text-sm rounded-lg my-0.5 cursor-default select-none opacity-100"
+              className="justify-between text-sm rounded-lg my-0.5 cursor-default select-none"
               data-testid="dropdown-quality"
               onSelect={e => e.preventDefault()}
             >
@@ -206,13 +192,13 @@ export function Header() {
 
             <DropdownMenuSeparator />
 
-            {/* ── Export Format ── */}
+            {/* Export Format */}
             <DropdownMenuLabel className="text-[11px] text-muted-foreground font-semibold uppercase tracking-wider pt-2 pb-1 px-3">
               Export Format
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
 
-            {/* Format sub-menu */}
+            {/* Format */}
             <DropdownMenuSub>
               <DropdownMenuSubTrigger className="justify-between text-sm cursor-pointer rounded-lg my-0.5" data-testid="dropdown-format">
                 <span>Format</span>
@@ -232,7 +218,7 @@ export function Header() {
               </DropdownMenuSubContent>
             </DropdownMenuSub>
 
-            {/* Aspect Ratio sub-menu */}
+            {/* Aspect Ratio */}
             <DropdownMenuSub>
               <DropdownMenuSubTrigger className="justify-between text-sm cursor-pointer rounded-lg my-0.5" data-testid="dropdown-aspect-ratio">
                 <span>Aspect Ratio</span>
@@ -253,9 +239,7 @@ export function Header() {
                       <div className="flex items-center justify-between w-full">
                         <span className="font-mono">{ar.label}</span>
                         {ar.icons.length > 0 && (
-                          <div className="flex items-center gap-1.5 ml-3">
-                            {ar.icons}
-                          </div>
+                          <div className="flex items-center gap-1.5 ml-3">{ar.icons}</div>
                         )}
                       </div>
                     </DropdownMenuRadioItem>
