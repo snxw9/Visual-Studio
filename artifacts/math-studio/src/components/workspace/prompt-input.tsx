@@ -30,7 +30,7 @@ const ALL_SUGGESTIONS = [
 ];
 
 const BATCH_SIZE = 4;
-const ROTATE_MS  = 5000;
+const ROTATE_MS  = 10000;
 
 function getBatch(index: number): string[] {
   const start = (index * BATCH_SIZE) % ALL_SUGGESTIONS.length;

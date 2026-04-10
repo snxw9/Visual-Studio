@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { Switch, Route, Router as WouterRouter } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -33,6 +33,8 @@ function Router() {
   );
 }
 
+const TRANSITION_DURATION = 400;
+
 function App() {
   const [theme, setTheme] = useState<Theme>(() => {
     const stored = localStorage.getItem("ms-theme");
@@ -49,7 +51,14 @@ function App() {
     localStorage.setItem("ms-theme", theme);
   }, [theme]);
 
-  const toggleTheme = () => setTheme(t => (t === "dark" ? "light" : "dark"));
+  const toggleTheme = useCallback(() => {
+    const root = document.documentElement;
+    root.classList.add("theme-transitioning");
+    setTheme(t => (t === "dark" ? "light" : "dark"));
+    setTimeout(() => {
+      root.classList.remove("theme-transitioning");
+    }, TRANSITION_DURATION + 50);
+  }, []);
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme }}>
