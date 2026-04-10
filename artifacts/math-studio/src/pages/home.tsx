@@ -4,7 +4,6 @@ import { Header } from "@/components/layout/header";
 import { PromptInput } from "@/components/workspace/prompt-input";
 import { CodeEditor } from "@/components/workspace/code-editor";
 import { VideoOutput } from "@/components/workspace/video-output";
-import { AssetLibrary } from "@/components/workspace/asset-library";
 import { ApiSettings } from "@/components/workspace/api-settings";
 import { Sparkles, Code2 } from "lucide-react";
 
@@ -27,8 +26,7 @@ export interface RenderSettings {
 }
 
 export default function Home() {
-  const [isAssetLibraryOpen, setIsAssetLibraryOpen] = useState(false);
-  const [isApiSettingsOpen, setIsApiSettingsOpen]   = useState(false);
+  const [isApiSettingsOpen, setIsApiSettingsOpen] = useState(false);
   const [leftPanel, setLeftPanel] = useState<LeftPanel>("prompt");
 
   const [resolution,  setResolution]  = useState<Resolution>("1080p");
@@ -101,21 +99,10 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Bottom panels */}
+          {/* API settings bottom bar */}
           <ApiSettings
             isOpen={isApiSettingsOpen}
-            onToggle={() => {
-              setIsApiSettingsOpen(p => !p);
-              if (isAssetLibraryOpen) setIsAssetLibraryOpen(false);
-            }}
-            engineOnline={engineOnline}
-          />
-          <AssetLibrary
-            isOpen={isAssetLibraryOpen}
-            onToggle={() => {
-              setIsAssetLibraryOpen(p => !p);
-              if (isApiSettingsOpen) setIsApiSettingsOpen(false);
-            }}
+            onToggle={() => setIsApiSettingsOpen(p => !p)}
           />
         </main>
       </div>

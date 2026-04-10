@@ -47,10 +47,9 @@ const API_OPTIONS: ApiConfig[] = [
 interface ApiSettingsProps {
   isOpen: boolean;
   onToggle: () => void;
-  engineOnline: boolean;
 }
 
-export function ApiSettings({ isOpen, onToggle, engineOnline }: ApiSettingsProps) {
+export function ApiSettings({ isOpen, onToggle }: ApiSettingsProps) {
   const [selected, setSelected] = useState<ApiOption>("manim");
   const [customUrl, setCustomUrl] = useState("");
   const [apiKey, setApiKey] = useState("");
@@ -68,13 +67,7 @@ export function ApiSettings({ isOpen, onToggle, engineOnline }: ApiSettingsProps
       >
         <div className="flex items-center gap-2 text-xs font-semibold text-foreground/80">
           <Cpu className="h-3.5 w-3.5 text-primary" />
-          <span>API & Engine</span>
-          <div className="flex items-center gap-1.5 ml-2">
-            <div className={`h-1.5 w-1.5 rounded-full ${engineOnline ? "bg-emerald-500 animate-pulse" : "bg-rose-500"}`} />
-            <span className={`text-[10px] font-medium ${engineOnline ? "text-emerald-500" : "text-rose-500"}`}>
-              {engineOnline ? "Engine online" : "Engine offline"}
-            </span>
-          </div>
+          <span>API</span>
         </div>
         <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground rounded-md">
           {isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
@@ -107,7 +100,7 @@ export function ApiSettings({ isOpen, onToggle, engineOnline }: ApiSettingsProps
             ))}
           </div>
 
-          {/* Inputs (shown when non-manim selected) */}
+          {/* Inputs shown for cloud / custom options */}
           {selected !== "manim" && (
             <div className="flex flex-col gap-2 min-w-[220px] justify-center">
               {selected === "custom" && (
