@@ -13,7 +13,7 @@ interface VideoOutputProps {
 
 const ASPECT_RATIO_STYLE: Record<AspectRatio, React.CSSProperties> = {
   "16:9":  { aspectRatio: "16 / 9" },
-  "9:16":  { aspectRatio: "9 / 16", maxHeight: "100%" },
+  "9:16":  { aspectRatio: "9 / 16" },
   "1:1":   { aspectRatio: "1 / 1" },
   "4:3":   { aspectRatio: "4 / 3" },
   "21:9":  { aspectRatio: "21 / 9" },
@@ -27,9 +27,21 @@ const QUALITY_LABEL: Record<Resolution, Record<FrameRate, string>> = {
   "4k":    { "24fps": "QHD",  "30fps": "QHD",  "60fps": "UHD",  "120fps": "UHD"  },
 };
 
+const TOTAL_SECONDS = 60;
+
+function secondsToTimecode(s: number): string {
+  const m = Math.floor(s / 60);
+  const sec = Math.floor(s % 60);
+  return `${m}:${sec.toString().padStart(2, "0")}`;
+}
+
 export function VideoOutput({ resolution, frameRate, aspectRatio }: VideoOutputProps) {
   const [playing, setPlaying] = useState(false);
+  const [sliderValue, setSliderValue] = useState(20);
   const quality = QUALITY_LABEL[resolution][frameRate];
+
+  const currentTime = secondsToTimecode((sliderValue / 100) * TOTAL_SECONDS);
+  const totalTime = secondsToTimecode(TOTAL_SECONDS);
 
   return (
     <div className="flex flex-col h-full w-full relative">
@@ -54,7 +66,6 @@ export function VideoOutput({ resolution, frameRate, aspectRatio }: VideoOutputP
 
       {/* Viewport */}
       <div className="flex-1 bg-[#080808] relative flex items-center justify-center overflow-hidden p-4">
-        {/* Full-canvas grid */}
         <div
           className="absolute inset-0 opacity-20"
           style={{
@@ -74,31 +85,18 @@ export function VideoOutput({ resolution, frameRate, aspectRatio }: VideoOutputP
             width: aspectRatio === "9:16" ? "auto" : "100%",
           }}
         >
-          {/* Animated shape */}
           <div className="relative flex items-center justify-center w-36 h-36">
-            <div
-              className="absolute w-36 h-36 rounded-full border border-orange-500/30"
-              style={{ animation: "spin 18s linear infinite" }}
-            />
-            <div
-              className="absolute w-24 h-24 rounded-full border border-orange-400/20"
-              style={{ transform: "scaleY(0.5)", animation: "spin 12s linear infinite reverse" }}
-            />
-            <div
-              className="absolute w-16 h-16 rounded-full border border-orange-300/20"
-              style={{ transform: "scaleY(0.5) rotate(45deg)", animation: "spin 8s linear infinite" }}
-            />
+            <div className="absolute w-36 h-36 rounded-full border border-orange-500/30" style={{ animation: "spin 18s linear infinite" }} />
+            <div className="absolute w-24 h-24 rounded-full border border-orange-400/20" style={{ transform: "scaleY(0.5)", animation: "spin 12s linear infinite reverse" }} />
+            <div className="absolute w-16 h-16 rounded-full border border-orange-300/20" style={{ transform: "scaleY(0.5) rotate(45deg)", animation: "spin 8s linear infinite" }} />
             <div className="absolute w-14 h-14 bg-orange-500/15 blur-2xl rounded-full" />
             <div className="absolute w-6 h-6 bg-orange-400/60 blur-md rounded-full" />
-            <div
-              className="absolute w-2.5 h-2.5 bg-orange-400 rounded-full"
-              style={{ boxShadow: "0 0 12px 4px rgba(249,115,22,0.6)" }}
-            />
+            <div className="absolute w-2.5 h-2.5 bg-orange-400 rounded-full" style={{ boxShadow: "0 0 12px 4px rgba(249,115,22,0.6)" }} />
           </div>
 
           {/* Timecode overlay */}
           <div className="absolute top-2.5 right-2.5 font-mono text-[10px] text-white/50 bg-black/60 px-2 py-0.5 rounded-md backdrop-blur-sm border border-white/10">
-            00:00:12:45
+            {currentTime.padStart(4, "0")}
           </div>
 
           {/* Aspect ratio label */}
@@ -117,14 +115,30 @@ export function VideoOutput({ resolution, frameRate, aspectRatio }: VideoOutputP
       {/* Playback controls */}
       <div className="border-t border-border bg-card shrink-0 px-3 py-2.5 flex flex-col gap-2">
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-mono text-muted-foreground w-7 text-right tabular-nums">0:12</span>
-          <Slider defaultValue={[20]} max={100} step={1} className="flex-1" data-testid="slider-timeline" />
-          <span className="text-[10px] font-mono text-muted-foreground w-7 tabular-nums">1:00</span>
+          <span className="text-[10px] font-mono text-muted-foreground w-8 text-right tabular-nums">
+            {currentTime}
+          </span>
+          <Slider
+            value={[sliderValue]}
+            onValueChange={([v]) => setSliderValue(v)}
+            max={100}
+            step={1}
+            className="flex-1"
+            data-testid="slider-timeline"
+          />
+          <span className="text-[10px] font-mono text-muted-foreground w-8 tabular-nums">
+            {totalTime}
+          </span>
         </div>
 
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground" data-testid="button-skip-back">
+            <Button
+              variant="ghost" size="icon"
+              className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground"
+              onClick={() => setSliderValue(0)}
+              data-testid="button-skip-back"
+            >
               <SkipBack className="h-3.5 w-3.5" />
             </Button>
             <Button
@@ -135,7 +149,12 @@ export function VideoOutput({ resolution, frameRate, aspectRatio }: VideoOutputP
             >
               {playing ? <Pause className="h-3.5 w-3.5 fill-current" /> : <Play className="h-3.5 w-3.5 fill-current" />}
             </Button>
-            <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground" data-testid="button-skip-forward">
+            <Button
+              variant="ghost" size="icon"
+              className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground"
+              onClick={() => setSliderValue(100)}
+              data-testid="button-skip-forward"
+            >
               <SkipForward className="h-3.5 w-3.5" />
             </Button>
           </div>

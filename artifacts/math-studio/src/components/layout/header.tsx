@@ -66,9 +66,10 @@ const ASPECT_RATIOS: { value: AspectRatio; label: string; icons: React.ReactNode
 
 interface HeaderProps {
   settings: RenderSettings;
+  engineOnline: boolean;
 }
 
-export function Header({ settings }: HeaderProps) {
+export function Header({ settings, engineOnline }: HeaderProps) {
   const { theme, toggleTheme } = useTheme();
   const { resolution, frameRate, format, aspectRatio,
           setResolution, setFrameRate, setFormat, setAspectRatio } = settings;
@@ -84,7 +85,7 @@ export function Header({ settings }: HeaderProps) {
           <Flame className="h-4 w-4" />
         </div>
         <div className="flex flex-col leading-none">
-          <span className="font-bold text-sm text-foreground tracking-tight">MathStudio</span>
+          <span className="font-bold text-sm text-foreground tracking-tight">Manim Studio</span>
           <span className="text-[10px] text-muted-foreground">Animation Lab</span>
         </div>
       </div>
@@ -98,6 +99,14 @@ export function Header({ settings }: HeaderProps) {
 
       {/* Actions */}
       <div className="flex items-center gap-2">
+        {/* Engine status */}
+        <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-muted/50 border border-border/60 text-[10px] font-medium">
+          <div className={`h-1.5 w-1.5 rounded-full ${engineOnline ? "bg-emerald-500 animate-pulse" : "bg-rose-500"}`} />
+          <span className={engineOnline ? "text-emerald-500" : "text-rose-500"}>
+            {engineOnline ? "Online" : "Offline"}
+          </span>
+        </div>
+
         <Button
           variant="ghost"
           size="icon"

@@ -145,12 +145,6 @@ export function Sidebar() {
           ))}
         </div>
 
-        <div className="p-3 m-2 mt-4 rounded-xl bg-primary/10 border border-primary/20">
-          <p className="text-xs font-semibold text-primary mb-0.5">Share your animation</p>
-          <p className="text-[11px] text-muted-foreground leading-snug">
-            Export and share with the MathStudio community.
-          </p>
-        </div>
       </ScrollArea>
     </div>
   );

@@ -36,7 +36,7 @@ export function PromptInput({ onSubmit }: PromptInputProps) {
         <div className="text-center space-y-1.5">
           <h2 className="text-lg font-semibold text-foreground">Describe your animation</h2>
           <p className="text-sm text-muted-foreground">
-            Tell MathStudio what you want to animate and it will generate the code for you.
+            Tell Manim Studio what you want to animate and it will generate the code for you.
           </p>
         </div>
 
