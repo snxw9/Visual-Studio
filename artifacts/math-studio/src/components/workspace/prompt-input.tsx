@@ -1,21 +1,64 @@
-import { useState } from "react";
-import { ArrowUp, Sparkles, Lightbulb } from "lucide-react";
+import { useState, useEffect } from "react";
+import { ArrowUp, Sparkles, Lightbulb, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface PromptInputProps {
   onSubmit?: (prompt: string) => void;
 }
 
-const SUGGESTIONS = [
-  "Animate a rotating Mandelbrot set zoom",
-  "Show Fourier series building a square wave",
-  "Visualize eigenvector transformations in 3D",
-  "Draw a parametric Lissajous curve",
+const ALL_SUGGESTIONS = [
+  "Draw a unit circle and animate sine and cosine wave projections",
+  "Visualize Riemann sums converging to the integral of x²",
+  "Animate a 2D matrix transformation stretching a coordinate grid",
+  "Show a Taylor series approximating sin(x) term by term",
+  "Morph a square into a circle using Manim's Transform",
+  "Trace the cycloid path of a point on a rolling circle",
+  "Animate eigenvalues and eigenvectors of a 2×2 matrix",
+  "Draw a 3D surface plot of z = sin(x)·cos(y)",
+  "Visualize the Fourier series building a square wave",
+  "Show the Sierpiński triangle drawn recursively to depth 6",
+  "Animate gradient descent rolling down a parabolic surface",
+  "Graph a parametric curve and sweep its arc length in real time",
+  "Show complex number multiplication rotating on the Argand plane",
+  "Animate the Sieve of Eratosthenes crossing out composite numbers",
+  "Draw Bézier curves by lerping between control points",
+  "Visualize the dot product as a vector projection",
+  "Show the Collatz sequence as a branching tree animation",
+  "Animate a pendulum and trace its phase space trajectory",
+  "Draw the Koch snowflake fractal iterating to depth 5",
+  "Show a vector field with colour-coded magnitude arrows",
 ];
 
+const BATCH_SIZE = 4;
+const ROTATE_MS  = 5000;
+
+function getBatch(index: number): string[] {
+  const start = (index * BATCH_SIZE) % ALL_SUGGESTIONS.length;
+  const result: string[] = [];
+  for (let i = 0; i < BATCH_SIZE; i++) {
+    result.push(ALL_SUGGESTIONS[(start + i) % ALL_SUGGESTIONS.length]);
+  }
+  return result;
+}
+
 export function PromptInput({ onSubmit }: PromptInputProps) {
-  const [value, setValue] = useState("");
-  const [focused, setFocused] = useState(false);
+  const [value,        setValue]        = useState("");
+  const [focused,      setFocused]      = useState(false);
+  const [batchIndex,   setBatchIndex]   = useState(0);
+  const [visible,      setVisible]      = useState(true);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setVisible(false);
+      setTimeout(() => {
+        setBatchIndex(i => i + 1);
+        setVisible(true);
+      }, 300);
+    }, ROTATE_MS);
+    return () => clearInterval(id);
+  }, []);
+
+  const suggestions = getBatch(batchIndex);
 
   const handleSubmit = () => {
     if (!value.trim()) return;
@@ -28,6 +71,14 @@ export function PromptInput({ onSubmit }: PromptInputProps) {
       e.preventDefault();
       handleSubmit();
     }
+  };
+
+  const rotateSuggestions = () => {
+    setVisible(false);
+    setTimeout(() => {
+      setBatchIndex(i => i + 1);
+      setVisible(true);
+    }, 200);
   };
 
   return (
@@ -56,7 +107,7 @@ export function PromptInput({ onSubmit }: PromptInputProps) {
               onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)}
               onKeyDown={handleKeyDown}
-              placeholder="e.g. 'Animate a 3D rotation of a torus knot with glowing orange edges'"
+              placeholder="e.g. 'Animate a 2D linear transformation on a vector grid'"
               className="flex-1 bg-transparent border-none outline-none text-sm text-foreground placeholder:text-muted-foreground resize-none leading-relaxed"
               data-testid="input-prompt"
             />
@@ -78,17 +129,38 @@ export function PromptInput({ onSubmit }: PromptInputProps) {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
-          {SUGGESTIONS.map((s, i) => (
+        {/* Suggestions with rotate button */}
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between px-0.5">
+            <span className="text-[10px] text-muted-foreground/50 uppercase tracking-wider font-semibold">
+              Try an example
+            </span>
             <button
-              key={i}
-              onClick={() => setValue(s)}
-              className="text-left text-[12px] text-muted-foreground hover:text-primary bg-muted/40 hover:bg-primary/10 border border-border/60 hover:border-primary/40 rounded-xl px-3 py-2.5 transition-colors cursor-pointer leading-snug"
-              data-testid={`button-suggestion-${i}`}
+              onClick={rotateSuggestions}
+              className="flex items-center gap-1 text-[10px] text-muted-foreground/50 hover:text-primary transition-colors"
+              data-testid="button-rotate-suggestions"
+              title="Show more suggestions"
             >
-              {s}
+              <RefreshCw className="h-3 w-3" />
+              More
             </button>
-          ))}
+          </div>
+
+          <div
+            className="grid grid-cols-2 gap-2 transition-opacity duration-300"
+            style={{ opacity: visible ? 1 : 0 }}
+          >
+            {suggestions.map((s, i) => (
+              <button
+                key={`${batchIndex}-${i}`}
+                onClick={() => setValue(s)}
+                className="text-left text-[12px] text-muted-foreground hover:text-primary bg-muted/40 hover:bg-primary/10 border border-border/60 hover:border-primary/40 rounded-xl px-3 py-2.5 transition-colors cursor-pointer leading-snug"
+                data-testid={`button-suggestion-${i}`}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="flex items-center justify-center gap-1.5">
